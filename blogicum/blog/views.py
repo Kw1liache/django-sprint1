@@ -16,7 +16,7 @@ def post_detail(request, id):
     template = 'blog/detail.html'
     post = get_object_or_404(
         get_published_posts(),
-        id=id,
+        id=id
     )
     context = {
         'post': post
