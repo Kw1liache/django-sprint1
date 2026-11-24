@@ -13,10 +13,12 @@ def index(request):
             pub_date__lte=timezone.now(),
             category__is_published=True
         )
-        .select_related('author', 'location', 'category')
-        .order_by('-pub_date')[:5]
+        .select_related('author', 'location', 'category')[:5]
     )
-    return render(request, template, {'post_list': post_list})
+    context = {
+        'post_list': post_list
+    }
+    return render(request, template, context)
 
 
 def post_detail(request, id):
@@ -28,7 +30,10 @@ def post_detail(request, id):
         pub_date__lte=timezone.now(),
         category__is_published=True
     )
-    return render(request, template, {'post': post})
+    context = {
+        'post': post
+    }
+    return render(request, template, context)
 
 
 def category_posts(request, category_slug):
@@ -46,10 +51,13 @@ def category_posts(request, category_slug):
             pub_date__lte=timezone.now()
         )
         .select_related('author', 'location', 'category')
-        .order_by('-pub_date')
     )
+    context = {
+        'category': category,
+        'post_list': post_list
+    }
     return render(
         request,
         template,
-        {'category': category, 'post_list': post_list}
+        context
     )

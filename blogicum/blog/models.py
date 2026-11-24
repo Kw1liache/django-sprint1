@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.utils import timezone
 
 User = get_user_model()
 
@@ -30,6 +31,7 @@ class Post(BaseModel):
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
+        related_name='posts',
         verbose_name='Автор публикации'
     )
     location = models.ForeignKey(
@@ -37,6 +39,7 @@ class Post(BaseModel):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
+        related_name='posts',
         verbose_name='Местоположение'
     )
     category = models.ForeignKey(
@@ -44,12 +47,14 @@ class Post(BaseModel):
         on_delete=models.SET_NULL,
         null=True,
         blank=False,
+        related_name='posts',
         verbose_name='Категория'
     )
 
     class Meta:
         verbose_name = 'публикация'
         verbose_name_plural = 'Публикации'
+        ordering = ('-pub_date',)
 
     def __str__(self):
         return self.title
@@ -82,3 +87,15 @@ class Location(BaseModel):
 
     def __str__(self):
         return self.name
+
+
+def get_published_posts():
+    return Post.objects.filter(
+        is_published=True,
+        pub_date__lte=timezone.now(),
+        category__is_published=True
+    ).select_related(
+        'author',
+        'location',
+        'category'
+    )
